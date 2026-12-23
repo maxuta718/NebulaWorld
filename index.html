@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NebulaWorld — Портал, Магазин и Профиль</title>
+  <style>
+    :root {
+      --bg: #0b0d17;
+      --panel: #111526;
+      --panel-2: #161b30;
+      --border: #252d4a;
+      --text: #eef1ff;
+      --muted: #98a2c7;
+      --accent: #7c5cff;
+      --accent-2: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #0e1120;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .nav-btn:hover { color: var(--text); background: var(--panel); }
+    .nav-btn.active {
+      color: var(--text);
+      background: var(--panel-2);
+      border-color: var(--border);
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .pill strong { color: var(--text); }
+
+    .promo {
+      max-width: 1160px;
+      margin: 14px auto 0;
+      padding: 0 18px;
+    }
+
+    .promo-box {
+      background: #141933;
+      border: 1px solid #2e3866;
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .promo-code {
+      background: #0b0d17;
+      border: 1px dashed #6b7cff;
+      color: #c7d2fe;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 18px auto 48px;
+      padding: 0 18px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .hero {
+      background: linear-gradient(180deg, #151a33 0%, #101426 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 { font-size: 28px; margin-bottom: 8px; }
+    .hero p { color: var(--muted); max-width: 680px; margin-bottom: 18px; }
+
+    .row-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .btn:hover { border-color: #465385; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title { font-size: 18px; font-weight: 700; }
+    .card-sub { color: var(--muted); font-size: 13px; }
+
+    .price-row { display: flex; align-items: baseline; gap: 8px; }
+    .price-now { font-size: 22px; font-weight: 700; color: #fff; }
+    .price-old { font-size: 13px; color: var(--muted); text-decoration: line-through; }
+
+    .shop-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 10px;
+    }
+
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .profile-layout { grid-template-columns: 1fr; }
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #1c233d;
+    }
+
+    .field-row:last-child { border-bottom: none; }
+
+    .input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 50;
+      background: #171d36;
+      border: 1px solid #4c5ea8;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    .muted { color: var(--muted); font-size: 13px; }
+    .badge-ok { color: #86efac; font-weight: 600; }
+    .badge-off { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>NebulaWorld</span>
+      </div>
+
+      <nav class="nav" id="mainNav">
+        <button class="nav-btn" data-tab="home">Главная</button>
+        <button class="nav-btn" data-tab="shop">Магазин</button>
+        <button class="nav-btn" data-tab="rules">Правила</button>
+        <button class="nav-btn active" data-tab="profile">Профиль</button>
+      </nav>
+
+      <div class="top-meta">
+        <button class="pill" id="copyIpBtn" title="Скопировать IP">
+          IP: <strong id="serverIp">neebulaanarhy.mcsh.gg</strong>
+        </button>
+        <span class="pill">Онлайн: <strong id="onlineCount">23</strong></span>
+        <button class="btn" id="quickAuthBtn">Войти (тест)</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="promo">
+    <div class="promo-box">
+      <div>
+        Акция <strong>-15%</strong> по промокоду <span class="promo-code">WIPE</span>
+        <span class="muted"> — осталось: <strong id="wipeTimer">02д 14ч 20м 00с</strong></span>
+      </div>
+      <button class="btn" id="togglePromoBtn">Скидка WIPE: ВКЛ</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- ГЛАВНАЯ -->
+    <section class="view" id="view-home">
+      <div class="hero">
+        <h1>NebulaWorld — Анархия 1.21.11</h1>
+        <p>
+          Портал сервера без лишнего шума: быстрый доступ к привилегиям, правила выживания и профиль игрока.
+          Роли персонала в магазине не продаются.
+        </p>
+        <div class="row-actions">
+          <button class="btn btn-primary" data-go-tab="shop">Открыть магазин</button>
+          <button class="btn" data-go-tab="profile">Перейти в профиль</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div>
+            <div class="card-title">Версия 1.21.11</div>
+            <div class="card-sub">Стабильный анархический режим с кастомными талисманами и аренами.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <div class="card-title">Только привилегии</div>
+            <div class="card-sub">7 рангов от VIP до Netherite. Никаких продаж админок или модерации.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div>
+            <div class="card-title">Готов к API / БД</div>
+            <div class="card-sub">Локальный тест работает в localStorage, запросы вынесены в NW_API.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- МАГАЗИН -->
+    <section class="view" id="view-shop">
+      <div class="shop-toolbar">
+        <div>
+          <strong>Магазин привилегий</strong>
+          <div class="muted">Цены в UAH. Персонал не продаётся.</div>
+        </div>
+        <div class="row-actions">
+          <input class="input" id="promoInput" type="text" value="WIPE" placeholder="Промокод" style="width:140px;" />
+          <button class="btn" id="applyPromoBtn">Применить</button>
+        </div>
+      </div>
+
+      <div class="grid-3" id="shopGrid"></div>
+    </section>
+
+    <!-- ПРАВИЛА -->
+    <section class="view" id="view-rules">
+      <div class="card">
+        <div class="card-title">Правила сервера</div>
+        <div class="field-row"><span>1. Запрещён софт, дающий нечестное преимущество в PvP.</span><span class="muted">Анархия</span></div>
+        <div class="field-row"><span>2. Уважайте правила чата и не распространяйте вредоносные ссылки.</span><span class="muted">Чат</span></div>
+        <div class="field-row"><span>3. Привилегии выдаются на аккаунт игрока; возврат после активации не предусмотрен.</span><span class="muted">Магазин</span></div>
+      </div>
+    </section>
+
+    <!-- ПРОФИЛЬ -->
+    <section class="view active" id="view-profile">
+      <div class="profile-layout">
+        <div class="stack">
+          <div class="card">
+            <div class="card-title">Мои тикеты</div>
+            <div class="muted">Тикетов пока нет. Здесь будут отображаться обращения игрока.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Настройки аккаунта</div>
+
+            <div class="field-row">
+              <div>
+                <div><strong>Discord</strong></div>
+                <div class="muted" id="discordValue">@max_xnos</div>
+              </div>
+              <button class="btn" id="editDiscordBtn">Изменить</button>
+            </div>
+
+            <div class="field-row">
+              <div>
+                <div><strong>Minecraft</strong></div>
+                <div class="muted" id="minecraftStatus">не привязан</div>
+              </div>
+              <div class="row-actions">
+                <button class="btn" id="mockLinkBtn">Тест привязки</button>
+                <button class="btn btn-danger" id="unlinkMinecraftBtn">Отвязать</button>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div>
+                <div><strong>Сессия и профиль (localStorage тест)</strong></div>
+                <div class="muted" id="memberSince">На сайте с 23 декабря 2026 г.</div>
+              </div>
+              <div class="row-actions">
+                <button class="btn" id="logoutBtn">Выйти</button>
+                <button class="btn btn-danger" id="deleteProfileBtn">Удалить профиль с сайта</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card">
+          <div>
+            <div class="muted">Активный профиль</div>
+            <div class="card-title" id="sideNickname">max_xnos</div>
+            <div style="margin-top:8px;">
+              Привилегия: <strong id="sideRank">Игрок</strong>
+            </div>
+            <div class="muted" style="margin-top:6px;">
+              Статус: <span id="sideAuthState" class="badge-ok">Локальный тест</span>
+            </div>
+          </div>
+
+          <div class="row-actions" style="margin-top:8px;">
+            <button class="btn btn-primary" data-go-tab="shop" style="width:100%;">Купить привилегию</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /**
+     * Адаптер API / БД (NW_API)
+     * Сейчас работает поверх localStorage для локального теста.
+     * При подключении бэкенда замени методы на fetch() к своему API / прокси.
+     */
+    const NW_API = {
+      STORAGE_KEY: 'nebulaworld_state_v1',
+      endpoint: null, // например: 'https://api.nebulaworld.local'
+
+      defaultState() {
+        return {
+          loggedIn: true,
+          nickname: 'max_xnos',
+          discord: '@max_xnos',
+          minecraftLinked: false,
+          privilege: 'Игрок',
+          createdAt: '23 декабря 2026 г.',
+          promoActive: true,
+          timerEnd: Date.now() + (2 * 86400 + 14 * 3600 + 20 * 60) * 1000
+        };
+      },
+
+      async loadState() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          if (!raw) {
+            const init = this.defaultState();
+            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(init));
+            return init;
+          }
+          return { ...this.defaultState(), ...JSON.parse(raw) };
+        } catch {
+          return this.defaultState();
+        }
+      },
+
+      async saveState(state) {
+        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(state));
+      },
+
+      async unlinkMinecraft(state) {
+        state.minecraftLinked = false;
+        await this.saveState(state);
+        return state;
+      },
+
+      async buyPrivilege(state, tierName) {
+        state.privilege = tierName;
+        await this.saveState(state);
+        return state;
+      },
+
+      async resetProfile(state) {
+        const fresh = this.defaultState();
+        fresh.nickname = 'Гость';
+        fresh.minecraftLinked = false;
+        fresh.privilege = 'Игрок';
+        fresh.loggedIn = false;
+        await this.saveState(fresh);
+        return fresh;
+      }
+    };
+
+    const PRIVILEGES = [
+      { id: 'vip', name: 'VIP', price: 50, desc: 'Базовый донат-ранг' },
+      { id: 'vip_plus', name: 'VIP+', price: 100, desc: 'Расширенный VIP' },
+      { id: 'iron', name: 'Iron', price: 150, desc: 'Средний уровень' },
+      { id: 'gold', name: 'Gold', price: 250, desc: 'Популярный ранг' },
+      { id: 'diamond', name: 'Diamond', price: 400, desc: 'Высокий уровень' },
+      { id: 'emerald', name: 'Emerald', price: 600, desc: 'Премиум' },
+      { id: 'netherite', name: 'Netherite', price: 900, desc: 'Максимальный ранг (тест цены)' }
+    ];
+
+    let state = NW_API.defaultState();
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function setTab(tabName) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tabName));
+    }
+
+    function formatPrice(uah) {
+      if (!state.promoActive) return { now: `${uah} грн`, old: '' };
+      const discounted = Math.round(uah * 0.85);
+      return { now: `${discounted} грн`, old: `${uah} грн` };
+    }
+
+    function renderShop() {
+      const grid = document.getElementById('shopGrid');
+      grid.innerHTML = PRIVILEGES.map(item => {
+        const p = formatPrice(item.price);
+        const owned = state.privilege === item.name;
+        return `
+          <div class="card">
+            <div>
+              <div class="card-title">${item.name}</div>
+              <div class="card-sub">${item.desc}</div>
+            </div>
+            <div class="price-row">
+              <span class="price-now">${p.now}</span>
+              ${p.old ? `<span class="price-old">${p.old}</span>` : ''}
+            </div>
+            <button class="btn ${owned ? '' : 'btn-primary'}" data-buy="${item.name}">
+              ${owned ? 'Выбрано (тест)' : 'Купить'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-buy]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const tier = btn.dataset.buy;
+          state = await NW_API.buyPrivilege(state, tier);
+          renderAll();
+          showToast(`Привилегия ${tier} применена в тесте (localStorage)`);
+        });
+      });
+    }
+
+    function renderProfile() {
+      document.getElementById('sideNickname').textContent = state.loggedIn ? state.nickname : 'Гость';
+      document.getElementById('sideRank').textContent = state.privilege;
+
+      const authEl = document.getElementById('sideAuthState');
+      authEl.textContent = state.loggedIn ? 'Локальный тест' : 'Вышел';
+      authEl.className = state.loggedIn ? 'badge-ok' : 'badge-off';
+
+      document.getElementById('quickAuthBtn').textContent = state.loggedIn ? state.nickname : 'Войти (тест)';
+      document.getElementById('discordValue').textContent = state.discord || 'не указан';
+
+      const mcEl = document.getElementById('minecraftStatus');
+      if (state.minecraftLinked) {
+        mcEl.textContent = `привязан: ${state.nickname}`;
+        mcEl.className = 'badge-ok';
+      } else {
+        mcEl.textContent = 'не привязан';
+        mcEl.className = 'muted';
+      }
+
+      document.getElementById('memberSince').textContent = `На сайте с ${state.createdAt}`;
+      document.getElementById('togglePromoBtn').textContent = `Скидка WIPE: ${state.promoActive ? 'ВКЛ' : 'ВЫКЛ'}`;
+    }
+
+    function renderTimer() {
+      const diff = Math.max(0, state.timerEnd - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      const pad = n => String(n).padStart(2, '0');
+      document.getElementById('wipeTimer').textContent = `${pad(d)}д ${pad(h)}ч ${pad(m)}м ${pad(s)}с`;
+    }
+
+    function renderAll() {
+      renderProfile();
+      renderShop();
+      renderTimer();
+    }
+
+    // События
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('[data-go-tab]').forEach(btn => {
+      btn.addEventListener('click', () => setTab(btn.dataset.goTab));
+    });
+
+    document.getElementById('copyIpBtn').addEventListener('click', () => {
+      const ip = document.getElementById('serverIp').textContent;
+      navigator.clipboard?.writeText(ip).catch(() => {});
+      showToast(`IP скопирован: ${ip}`);
+    });
+
+    document.getElementById('togglePromoBtn').addEventListener('click', async () => {
+      state.promoActive = !state.promoActive;
+      await NW_API.saveState(state);
+      renderAll();
+      showToast(state.promoActive ? 'Скидка WIPE -15% включена' : 'Скидка WIPE отключена');
+    });
+
+    document.getElementById('applyPromoBtn').addEventListener('click', async () => {
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      state.promoActive = code === 'WIPE';
+      await NW_API.saveState(state);
+      renderAll();
+      showToast(state.promoActive ? 'Промокод WIPE применён (-15%)' : 'Неизвестный промокод');
+    });
+
+    document.getElementById('quickAuthBtn').addEventListener('click', async () => {
+      if (!state.loggedIn) {
+        state.loggedIn = true;
+        if (state.nickname === 'Гость') state.nickname = 'max_xnos';
+        await NW_API.saveState(state);
+        renderAll();
+        showToast('Тестовый вход выполнен');
+      } else {
+        setTab('profile');
+      }
+    });
+
+    document.getElementById('editDiscordBtn').addEventListener('click', async () => {
+      const next = prompt('Новый Discord тег:', state.discord || '@max_xnos');
+      if (next === null) return;
+      state.discord = next.trim() || 'не указан';
+      await NW_API.saveState(state);
+      renderAll();
+      showToast('Discord обновлён');
+    });
+
+    document.getElementById('mockLinkBtn').addEventListener('click', async () => {
+      state.minecraftLinked = true;
+      if (!state.loggedIn) state.loggedIn = true;
+      if (state.nickname === 'Гость') state.nickname = 'max_xnos';
+      await NW_API.saveState(state);
+      renderAll();
+      showToast('Тестовая привязка Minecraft включена');
+    });
+
+    document.getElementById('unlinkMinecraftBtn').addEventListener('click', async () => {
+      state = await NW_API.unlinkMinecraft(state);
+      renderAll();
+      showToast('Minecraft отвязан');
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      state.loggedIn = false;
+      await NW_API.saveState(state);
+      renderAll();
+      showToast('Вы вышли из локальной сессии');
+    });
+
+    document.getElementById('deleteProfileBtn').addEventListener('click', async () => {
+      state = await NW_API.resetProfile(state);
+      renderAll();
+      showToast('Локальный профиль сброшен');
+    });
+
+    (async function init() {
+      state = await NW_API.loadState();
+      renderAll();
+      setInterval(renderTimer, 1000);
+    })();
+  </script>
+</body>
+</html>
